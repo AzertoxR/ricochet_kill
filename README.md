@@ -9,4 +9,5 @@ Projet mené par :
 
 Le projet est écrit en processing, from scratch (?).
 Il consiste en la création d'un "ricochet kill" qui est un jeu 2D ou notre personnage doit éliminer les ennemis à l'aide d'un pistolet.
-Ce pistolet possède des balles rebondissantes et le joueur doit essayer de prédire ses mouvements pour  en essayant de prédir les rebonds des tirs pour atteindre les ennemis.
+Ce pistolet possède des balles rebondissantes et le joueur doit essayer de prédire ses rebonds pour atteindre les ennemis. Le joueur possède un nombre de balle limités et perd si il reste des ennemis vivant quand le barillet est vide.
+Il peut y avoir des mécaniques de jeu implémenté à l'aide d'objet pour complexifier l'atteinte des ennemis.

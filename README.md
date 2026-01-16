@@ -34,3 +34,8 @@ Liste des classes
               •  Sound Manager
 
 Qui s'occupe de quoi ? Entity Board Dessin 
+
+Background en 1024*1024 et nombre de case 50*50 donc forcément 20/20 cases pour créer un niveau
+
+
+Ref du jeu : [text](https://www.snokido.fr/jeu/ricochet-kills-3)

@@ -5,11 +5,12 @@ class Game {
     Game(){
         _board = new Board(_n_lvl);
     }
+    
     void setup(){
         _board.setup();
     }
     void update(){
-
+        _board.update();
 
     }
 }

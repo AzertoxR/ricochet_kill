@@ -1,5 +1,5 @@
 enum TypeCells {
-    Player, Enemy, Empty, VerticalWall, HorizontalWall, HiddenWall
+    Player, Enemy, Empty, VerticalWall, HorizontalWall, HiddenWall,Wall
 }
 
 class Board {
@@ -54,5 +54,5 @@ class Board {
             }
         }
     }
-
+}
 

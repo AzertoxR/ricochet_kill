@@ -21,7 +21,8 @@ class Board {
 
     }
     void setup(){
-        image(_bg,0,0);
+        background(0);
+        image(_bg,(width-_bg.width)/2,(height-_bg.height)/2);
         return;
     }
     void update(){

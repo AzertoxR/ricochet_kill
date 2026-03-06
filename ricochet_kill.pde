@@ -10,3 +10,6 @@ void setup(){
 void draw(){
     _game.update();
 }
+void mousePressed(){
+  _game.shoot(mouseX, mouseY);
+}

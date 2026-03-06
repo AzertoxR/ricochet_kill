@@ -4,7 +4,7 @@ enum TypeCells {
 
 class Board {
     PImage _bg;
-    PImage _rightWall = loadImage("/data/img/right_wall.png");
+    PImage _rightWall = loadImage("img/right_wall.png");
     TypeCells[][] _cells;
     String [] _lvlContenu;
 
@@ -16,7 +16,7 @@ class Board {
         _nbCellsY =_lvlContenu.length;
         _nbCellsX = _lvlContenu[0].length();
         _cells = new TypeCells[_nbCellsY][_nbCellsX];
-        _bg = loadImage("/data/img/background.png");
+        _bg = loadImage("img/background.png");
         create_board();
 
     }
@@ -55,4 +55,3 @@ class Board {
         }
     }
 }
-

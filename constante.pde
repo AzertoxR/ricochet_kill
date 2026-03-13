@@ -13,3 +13,6 @@ final int VOLUME = 5;
 //Button pos
 ArrayList<PVector> POS_BUTTON_MAIN = new ArrayList<PVector>();
 final PVector DIM_BUT = new PVector (500,100);
+
+
+PImage BG_MENU;

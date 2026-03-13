@@ -13,4 +13,8 @@ class Game {
         _board.update();
 
     }
+
+    void mousePressed(){
+
+    }
 }

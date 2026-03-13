@@ -9,4 +9,4 @@ final int PAUSE = 3;
 
 
 //Button pos
-PVector But1 = new PVector(width/4)
+PVector But1 = new PVector(width/4,height/4);

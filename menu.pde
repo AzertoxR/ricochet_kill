@@ -1,6 +1,7 @@
 class Menu {
 
     int _state;
+    Button test = new Button();
 
     PImage _bg_menu = loadImage("data/img/background_menu.png");
     PImage _title = loadImage("data/img/title.png");
@@ -33,7 +34,7 @@ class Menu {
     void draw_main_menu(){
         image(_bg_menu,(width-_bg_menu.width)/2, (height-_bg_menu.height)/2);
         image(_title,(width-_title.width)/2, (height-_title.height)/8);
-        Button test = new Button();
+        test.draw_button();
     }
 
     void draw_game(){

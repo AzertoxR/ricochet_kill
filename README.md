@@ -62,3 +62,11 @@ Pour les niveaux, l’idée est de commencer par un premier niveau très simple 
 Toutes les entités ont différents status c'est à dire vivant, explosé, mort, etc.. Il va probablement falloir une sprite avec ces différentes images. 
 
 Ref du jeu : [text](https://www.snokido.fr/jeu/ricochet-kills-3)
+
+Liste des boutons du menu : 
+    -Play
+    -Son
+    -Paramètre
+    -High Score
+    -Achievements (plus tard)
+    -Credits

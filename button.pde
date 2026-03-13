@@ -27,6 +27,14 @@ class Button{
         _label = label;
     }
 
+    Button(float x, float y, float w, float h, String label){
+        _pos.x = x;
+        _pos.y = y;
+        _size.x = w;
+        _size.y = h;
+        _label = label;
+    }
+
     void draw_button(){
         if (isHovered()) fill(_main_c);
         else fill(_secondary_c);

@@ -12,6 +12,8 @@ void setup(){
         POS_BUTTON_MAIN.add(new PVector(width/2 -DIM_BUT.x/2, height/8*4+i*DIM_BUT.y+i*10));
     }
     BG_MENU = loadImage("data/img/background_menu.png");
+    FONT = createFont("/data/font/Retro_Gaming.ttf",128);
+    textFont(FONT);
     _menu = new Menu();
     _game = new Game();
     //_game.setup();

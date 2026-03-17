@@ -6,7 +6,7 @@ class Menu {
     PImage _title_sprite = loadImage("data/img/title.png");
 
     ArrayList<Button> _list_button;
-    String[] _button_text = {"Jouer","Highscore","Paramètres","Volume","",""};
+    String[] _button_text = {"Jouer","Highscore","Paramètres","Quitter"};
 
     //Alt menu
     Highscore _hs_menu;
@@ -67,8 +67,8 @@ class Menu {
                         _state = SETTINGS;
                         break;
                     
-                    case "Volume" : 
-                        _state = VOLUME;
+                    case "Quitter" : 
+                        quit_button();
                         break;
 
                 }            
@@ -101,5 +101,9 @@ class Menu {
 
     void clear_button (){
         _list_button.clear();
+    }
+
+    void quit_button (){
+        exit();
     }
 }

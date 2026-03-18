@@ -15,7 +15,8 @@ final int FONT_TITLE_SIZE = 100;
 //Button pos
 ArrayList<PVector> POS_BUTTON_MAIN = new ArrayList<PVector>();
 final PVector DIM_BUT = new PVector (500,100);
-
+final PVector BACK_BUT_DIM = new PVector(50,50);
+final PVector BACK_BUT_POS = new PVector(width/5,height/5 );
 
 PImage BG_MENU;
 PFont FONT;

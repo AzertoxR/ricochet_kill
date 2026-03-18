@@ -3,7 +3,7 @@ class Button{
     boolean _pushed_state;
 
     String _label;
-
+    String _path_sprite;
     color _main_c = color(253,169,135);
     color _secondary_c = color (216,70,37);
      
@@ -21,11 +21,14 @@ class Button{
         _label = label;
     }
 
-    Button(float x, float y, float w, float h, String label){
+    Button(float x, float y, float w, float h, String text, boolean is_sprite){
         _pos = new PVector(x,y);
         _size = new PVector(w,h);
-        _label = label;
+        if (is_sprite) _path_sprite = text;
+        else _label = text; 
+        
     }
+
 
     void draw_button(){
         if (is_hovered()) fill(_main_c);
@@ -39,6 +42,14 @@ class Button{
 
     boolean is_hovered() {
         return mouseX > _pos.x && mouseX < _pos.x + _size.x && mouseY > _pos.y && mouseY < _pos.y + _size.y;
+    }
+
+    void draw_button_wsprite(){
+        if (is_hovered()) fill(_main_c);
+        else fill(_secondary_c);
+        rect(_pos.x,_pos.y,_size.x,_size.y,10);
+        PImage sprite_but = loadImage(_path_sprite);
+        image(sprite_but,_pos.x,_pos.y);
     }
 
 }

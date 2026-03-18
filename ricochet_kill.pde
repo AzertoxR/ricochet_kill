@@ -25,6 +25,5 @@ void draw(){
 }
 
 void mousePressed(){
-    if(_menu._state == GAME) _game.mousePressed();
-    else _menu.mousePressed();
+    _menu.mousePressed();
 }

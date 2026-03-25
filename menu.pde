@@ -8,45 +8,48 @@ class Menu {
     ArrayList<Button> _list_button;
     String[] _button_text = {"Jouer","Highscore","Paramètres","Quitter"};
 
-    Button _back_button = new Button(BACK_BUT_POS.x,BACK_BUT_POS.y,BACK_BUT_DIM.x, BACK_BUT_DIM.y, "/data/img/Back_button.png", true);
+    Button _back_button = new Button(BACK_BUT_POS.x,BACK_BUT_POS.y,"/data/img/Back_button.png");
 
     //Alt menu
     Highscore _hs_menu;
+    Settings _settings_menu;
 
     Menu(){
         _state = MAIN_MENU;
         _list_button = new ArrayList<Button>();
         _hs_menu = new Highscore();
+        _settings_menu = new Settings();
     }
     
     void draw(){
         switch(_state){
             case GAME :
-                clear_button();
+                clear_board();
                 _game.setup();
                 draw_game();
                 _back_button.draw_button_wsprite();
                 break;
 
             case MAIN_MENU :
-                clear_button();
-                
+                clear_board();                
                 main_menu_setup();
                 main_menu_draw();
                 break;
             
             case SETTINGS :
-                clear_button();
+                clear_board();  
+                _settings_menu.draw_settings();
+                _back_button.draw_button_wsprite();
 
                 break;
             
             case PAUSE : 
-                clear_button();
+                clear_board();  
 
                 break;
 
             case HIGHSCORE :
-                clear_button();
+                clear_board();  
                 _hs_menu.draw_highscore();
                 _back_button.draw_button_wsprite();
                 break;
@@ -93,7 +96,7 @@ class Menu {
     void main_menu_setup(){ // Setup de la liste des boutons
         for(int i = 0; i <4; i++){
             PVector pos = POS_BUTTON_MAIN.get(i);
-            _list_button.add(new Button(pos.x,pos.y, DIM_BUT.x,DIM_BUT.y,_button_text[i], false));
+            _list_button.add(new Button(pos.x,pos.y, DIM_BUT.x,DIM_BUT.y,_button_text[i]));
         }
     }
 
@@ -119,5 +122,9 @@ class Menu {
 
     void quit_button (){
         exit();
+    }
+    void clear_board(){
+        clear_button();
+        background(0);
     }
 }

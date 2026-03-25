@@ -4,8 +4,7 @@ class Button{
 
     String _label;
     String _path_sprite;
-    color _main_c = color(253,169,135);
-    color _secondary_c = color (216,70,37);
+    PImage _sprite_but;
      
     Button(){
         _pos = new PVector(width/2, height/2);
@@ -13,26 +12,23 @@ class Button{
         _label = "Not def";
     }
 
-    Button(float x, float y, float w, float h,color main_c,color secondary_c, String label){
+    Button(float x, float y, float w, float h, String label){
         _pos = new PVector(x,y);
         _size = new PVector(w,h);
-        _main_c = main_c;
-        _secondary_c = secondary_c;
+
         _label = label;
     }
 
-    Button(float x, float y, float w, float h, String text, boolean is_sprite){
+    Button(float x, float y, String path){
         _pos = new PVector(x,y);
-        _size = new PVector(w,h);
-        if (is_sprite) _path_sprite = text;
-        else _label = text; 
-        
+        _sprite_but = loadImage(path);
+        _size = new PVector(_sprite_but.width,_sprite_but.height);
     }
 
 
     void draw_button(){
-        if (is_hovered()) fill(_main_c);
-        else fill(_secondary_c);
+        if (is_hovered()) fill(MAIN_C);
+        else fill(SECONDARY_C);
         rect(_pos.x,_pos.y,_size.x,_size.y,10);
         fill(255);
         textAlign(CENTER,CENTER);
@@ -45,11 +41,10 @@ class Button{
     }
 
     void draw_button_wsprite(){
-        if (is_hovered()) fill(_main_c);
-        else fill(_secondary_c);
+        if (is_hovered()) fill(MAIN_C);
+        else fill(SECONDARY_C);
         rect(_pos.x,_pos.y,_size.x,_size.y,10);
-        PImage sprite_but = loadImage(_path_sprite);
-        image(sprite_but,_pos.x,_pos.y);
+        image(_sprite_but,_pos.x,_pos.y);
     }
 
 }

@@ -21,4 +21,8 @@ class Game {
         _player.drawIt();
         _enemy.drawIt();
     }
+
+    void mousePressed(){
+
+    }
 }

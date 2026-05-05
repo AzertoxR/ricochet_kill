@@ -90,4 +90,8 @@ class Game {
         textSize(28);
         text("Tu as fini toutes les munition comme un guiniole", width/2, height/2 + 40);
     }
+
+    void mousePressed(){
+
+    }
 }

@@ -1,46 +1,78 @@
-/** Convention : Nom de variables et classes en anglais, si vous souhaitez (ou si on peut passer en français dites le, moi ça m'est égal, j'ai fait comme j'avais l'habitude de faire l'année dernière pour mon projet de fin de BTS **/ 
+// Convention .txt :
+//   W  Wall staticlayer
+//   X  Empty
+//   P  Player                 
+//   E  Enemy              
+//   C  Crate         
+//   D  Door          
+//   B  Explosive             
+//   R  Rolling              
+//   H  HiddenWall
+//   V  VerticalWall
+//   O  HorizontalWall
+//
+//   - P1 appelle rollingObj.applyImpulse(vx, vy) au contact balle
+//   - P1 parcourt board.getExplosives(), appelle barrel.explode()
+//   - P1 lit barrel.getExplosionRadius() / isExploding() pour zone
+//   - P2 lit board.getRollers() / board.getExplosives() pour dégâts
 
 enum TypeCells {
-    Empty,           // X
-    Wall,            // W
-    Player,          // P
-    Enemy,           // E
-    Crate,           // C
-    Door,            // D
-    Explosive,       // B
-    Rolling,         // R
-    HiddenWall,      // H
-    VerticalWall,    // V
-    HorizontalWall   // O
+    Empty,
+    Wall,
+    Player,
+    Enemy,
+    Crate,
+    Door,
+    Explosive,
+    Rolling,
+    HiddenWall,
+    VerticalWall,
+    HorizontalWall
 }
 
 class Board {
 
-    PImage _bg;
-    PImage _blockSprite;
+    // Assets
+    PImage    _bg;
+    PImage    _blockSprite;
+
+    // Buffer statique (fond + blocs Wall)
+    PGraphics _staticLayer;
 
     TypeCells[][] _cells;
     int _nbRows;
     int _nbCols;
     int _levelIndex;
 
+    // R B C converties en X dès le parsing ;
+    ArrayList<RollingObject>   _rollers;
+    ArrayList<ExplosiveObject> _explosives;
+    ArrayList<Crate>           _crates;
+
     Board(int lvlIndex) {
-        _bg          = loadImage("data/img/background.png");
-        _blockSprite = loadImage("data/img/right_wall.png");
+        _bg          = loadImage("img/background.png");
+        _blockSprite = loadImage("img/right_wall.png");
+        _rollers     = new ArrayList<RollingObject>();
+        _explosives  = new ArrayList<ExplosiveObject>();
+        _crates      = new ArrayList<Crate>();
         loadLevel(lvlIndex);
     }
 
-    // CHARGEMENT DU NIVEAU                                        
     void loadLevel(int n) {
         _levelIndex = n;
+        _rollers.clear();
+        _explosives.clear();
+        _crates.clear();
+
         String[] lines = loadStrings("data/lvl/" + n + ".txt");
 
         if (lines == null || lines.length == 0) {
-            println("[Board] ERREUR : data/lvl/" + n + ".txt introuvable ou vide.");
+            println("[Board] ERREUR : data/lvl/" + n + ".txt introuvable.");
             _nbRows = ROWS;
             _nbCols = COLS;
             _cells  = new TypeCells[_nbRows][_nbCols];
             fillEmpty();
+            bakeStaticLayer();
             return;
         }
 
@@ -49,7 +81,12 @@ class Board {
         _cells  = new TypeCells[_nbRows][_nbCols];
         parseCells(lines);
 
-        println("[Board] Niveau " + n + " chargé : " + _nbCols + " cols × " + _nbRows + " rows");
+        println("[Board] Niveau " + n + " : " + _nbCols + "×" + _nbRows
+            + " | rollers=" + _rollers.size()
+            + " | explosives=" + _explosives.size()
+            + " | crates=" + _crates.size());
+
+        bakeStaticLayer();
     }
 
     void fillEmpty() {
@@ -58,12 +95,36 @@ class Board {
                 _cells[r][c] = TypeCells.Empty;
     }
 
+    // Parse + spawn des objets dynamiques 
     void parseCells(String[] lines) {
         for (int row = 0; row < _nbRows; row++) {
             String line = (row < lines.length) ? lines[row] : "";
             for (int col = 0; col < _nbCols; col++) {
                 char ch = (col < line.length()) ? line.charAt(col) : 'X';
-                _cells[row][col] = charToType(ch);
+                TypeCells t = charToType(ch);
+
+                if (t == TypeCells.Rolling) {
+                    // Spawn centré sur la cellule, cellule → Empty
+                    float cx = colToX(col) + CELL_SIZE * 0.5;
+                    float cy = rowToY(row) + CELL_SIZE * 0.5;
+                    _rollers.add(new RollingObject(cx, cy, this));
+                    _cells[row][col] = TypeCells.Empty;
+
+                } else if (t == TypeCells.Explosive) {
+                    float cx = colToX(col) + CELL_SIZE * 0.5;
+                    float cy = rowToY(row) + CELL_SIZE * 0.5;
+                    _explosives.add(new ExplosiveObject(cx, cy));
+                    _cells[row][col] = TypeCells.Empty;
+
+                } else if (t == TypeCells.Crate) {
+                    float cx = colToX(col) + CELL_SIZE * 0.5;
+                    float cy = rowToY(row) + CELL_SIZE * 0.5;
+                    _crates.add(new Crate(cx, cy));
+                    _cells[row][col] = TypeCells.Empty;
+
+                } else {
+                    _cells[row][col] = t;
+                }
             }
         }
     }
@@ -84,15 +145,16 @@ class Board {
         }
     }
 
-    // API PUBLIQUE (P1 collisions, P2 entités)
+    // API
 
+    // Renvoie le type d'une cellule. Hors-grille -> Wall (bords solides).
     TypeCells getCell(int row, int col) {
         if (row < 0 || row >= _nbRows || col < 0 || col >= _nbCols)
             return TypeCells.Wall;
         return _cells[row][col];
     }
 
-    /** Vrai si la cellule bloque les balles et les entités. **/
+    // Vrai si la cellule bloque balles et entités.
     boolean isSolid(int row, int col) {
         TypeCells t = getCell(row, col);
         return t == TypeCells.Wall
@@ -101,105 +163,113 @@ class Board {
             || t == TypeCells.HorizontalWall;
     }
 
-    /** Vrai si la cellule est un spawn joueur. */
     boolean isPlayerSpawn(int row, int col) {
         return getCell(row, col) == TypeCells.Player;
     }
 
-    /** Vrai si la cellule est un spawn ennemi. */
     boolean isEnemySpawn(int row, int col) {
         return getCell(row, col) == TypeCells.Enemy;
     }
 
-    // CONVERSIONS
+    // P1 appelle applyImpulse()
+    ArrayList<RollingObject> getRollers() { return _rollers; }
 
-    /** Coordonnée X pixel -> colonne de grille (arrondi vers le bas). */
-    int pixelToCol(float px) {
-        return (int)((px - GRID_X) / CELL_SIZE);
-    }
+    // P1 appelle explode() sur les éléments de cette liste.
+    ArrayList<ExplosiveObject> getExplosives() { return _explosives; }
 
-    /** Coordonnée Y pixel -> ligne de grille (arrondi vers le bas). */
-    int pixelToRow(float py) {
-        return (int)((py - GRID_Y) / CELL_SIZE);
-    }
+    // P1 appelle hit() sur les caisses touchées ; lit la bbox via get*() pour rebond.
+    ArrayList<Crate> getCrates() { return _crates; }
 
-    /** Colonne -> coordonnée X du bord gauche de la cellule (pixel). */
-    float colToX(int col) { return GRID_X + col * CELL_SIZE; }
-
-    /** Ligne -> coordonnée Y du bord haut de la cellule (pixel). */
-    float rowToY(int row) { return GRID_Y + row * CELL_SIZE; }
-
-    /** Centre X d'une cellule en pixels. */
+    int   pixelToCol(float px) { return (int)((px - GRID_X) / CELL_SIZE); }
+    int   pixelToRow(float py) { return (int)((py - GRID_Y) / CELL_SIZE); }
+    float colToX(int col)      { return GRID_X + col * CELL_SIZE; }
+    float rowToY(int row)      { return GRID_Y + row * CELL_SIZE; }
     float cellCenterX(int col) { return colToX(col) + CELL_SIZE * 0.5; }
-
-    /** Centre Y d'une cellule en pixels. */
     float cellCenterY(int row) { return rowToY(row) + CELL_SIZE * 0.5; }
 
+    // staticLayer
+    // Pré-rend fond + blocs Wall dans _staticLayer.
+    // Appelé par loadLevel(). Rappeler si cellule détruite.
+    void bakeStaticLayer() {
+        int canvasW = COLS * CELL_SIZE;
+        int canvasH = ROWS * CELL_SIZE + HUD_HEIGHT;
 
-    void setup() {
-        background(0);
-        drawBackground();
+        _staticLayer = createGraphics(canvasW, canvasH);
+        _staticLayer.beginDraw();
+        _staticLayer.background(0);
+
+        if (_bg != null)
+        _staticLayer.image(_bg, GRID_X, GRID_Y);
+
+        for (int row = 0; row < _nbRows; row++)
+            for (int col = 0; col < _nbCols; col++)
+                if (_cells[row][col] == TypeCells.Wall)
+                    bakeScaffold(_staticLayer, col, row);
+
+        _staticLayer.endDraw();
     }
+
+    void setup() { }
 
     void update() {
-        drawBackground();
-        drawCells();
-    }
+        if (_staticLayer != null)
+            image(_staticLayer, GRID_X, GRID_Y);
 
-    void drawBackground() {
-        if (_bg != null) {
-            image(_bg, GRID_X, GRID_Y,
-                  COLS * CELL_SIZE,
-                  ROWS * CELL_SIZE + HUD_HEIGHT);
+        // Objets roulants
+        for (int i = _rollers.size() - 1; i >= 0; i--) {
+            RollingObject r = _rollers.get(i);
+            r.update();
+            r.draw();
+            if (!r._active) _rollers.remove(i);
+        }
+
+        // Barils explosifs
+        for (int i = _explosives.size() - 1; i >= 0; i--) {
+            ExplosiveObject e = _explosives.get(i);
+            e.update();
+            e.draw();
+            if (e.isDone()) _explosives.remove(i);
+        }
+
+        // Caisses destructibles
+        for (int i = _crates.size() - 1; i >= 0; i--) {
+            Crate c = _crates.get(i);
+            c.update();
+            c.draw();
+            if (c.isDone()) _crates.remove(i);
         }
     }
 
-    void drawCells() {
-        for (int row = 0; row < _nbRows; row++) {
-            for (int col = 0; col < _nbCols; col++) {
-                TypeCells t = _cells[row][col];
-
-                if (t == TypeCells.Wall) {
-                    drawScaffold(col, row);
-                }
-                /** Autre types qui arriveront dans le futur */
-            }
-        }
-    }
-
-    void drawScaffold(int col, int row) {
+    void bakeScaffold(PGraphics pg, int col, int row) {
         float x = colToX(col);
         float y = rowToY(row);
-
         if (_blockSprite != null) {
-            image(_blockSprite, x, y, CELL_SIZE, CELL_SIZE);
+            pg.image(_blockSprite, x, y, CELL_SIZE, CELL_SIZE);
         } else {
-            drawScaffoldProcedural(x, y);
+            bakeScaffoldProcedural(pg, x, y);
         }
     }
 
-    // Fallback
-    void drawScaffoldProcedural(float x, float y) {
+    void bakeScaffoldProcedural(PGraphics pg, float x, float y) {
         float s = CELL_SIZE;
-        fill(15);
-        noStroke();
-        rect(x, y, s, s);
-        stroke(50);
-        strokeWeight(2.5);
-        line(x + 3,     y + 3,     x + s - 3, y + s - 3);
-        line(x + s - 3, y + 3,     x + 3,     y + s - 3);
-        noFill();
-        stroke(65);
-        strokeWeight(2);
-        rect(x + 1, y + 1, s - 2, s - 2);
-        fill(75);
-        noStroke();
-        float rv = 4;
-        ellipse(x + 6,     y + 6,     rv, rv);
-        ellipse(x + s - 6, y + 6,     rv, rv);
-        ellipse(x + 6,     y + s - 6, rv, rv);
-        ellipse(x + s - 6, y + s - 6, rv, rv);
 
-        strokeWeight(1);
+        pg.fill(15); pg.noStroke();
+        pg.rect(x, y, s, s);
+
+        pg.stroke(50); pg.strokeWeight(2.5);
+        pg.line(x + 3,     y + 3,     x + s - 3, y + s - 3);
+        pg.line(x + s - 3, y + 3,     x + 3,     y + s - 3);
+
+        pg.noFill(); pg.stroke(65); pg.strokeWeight(2);
+        pg.rect(x + 1, y + 1, s - 2, s - 2);
+
+        pg.fill(75); pg.noStroke();
+        float rv = 3;
+        pg.ellipse(x + 5,     y + 5,     rv, rv);
+        pg.ellipse(x + s - 5, y + 5,     rv, rv);
+        pg.ellipse(x + 5,     y + s - 5, rv, rv);
+        pg.ellipse(x + s - 5, y + s - 5, rv, rv);
+
+        pg.strokeWeight(1);
     }
 }

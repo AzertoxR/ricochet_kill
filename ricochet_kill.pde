@@ -10,15 +10,15 @@ void setup(){
     }
     _menu = new Menu();
     _game = new Game();
-    //_game.setup();
+    _game.setup();
 }
 
-void draw(){
+void draw() {
     _menu.draw();
-    //_game.update();
 }
 
 void mousePressed(){
     if(_menu._state == GAME) _game.mousePressed();
     else _menu.mousePressed();
+    _game.shoot(mouseX, mouseY);
 }

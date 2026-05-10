@@ -1,15 +1,23 @@
 Game _game;
+Menu _menu;
 
 void setup(){
-    size(1024,1024);
-    stroke(255);
-    _game = new Game();
-    _game.setup();
+  size(1536,1024);
+  BG_MENU = loadImage("img/background.png");
+
+  POS_BUTTON_MAIN.add(new PVector(width/2 - 250, 350));
+  POS_BUTTON_MAIN.add(new PVector(width/2 - 250, 470));
+  POS_BUTTON_MAIN.add(new PVector(width/2 - 250, 590));
+  POS_BUTTON_MAIN.add(new PVector(width/2 - 250, 710));
+
+  _game = new Game();
+  _menu = new Menu();
 }
 
 void draw(){
-    _game.update();
+  _menu.draw();
 }
+
 void mousePressed(){
-  _game.shoot(mouseX, mouseY);
+  _menu.mousePressed();
 }

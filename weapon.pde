@@ -1,7 +1,7 @@
 class Weapon{
     float x;
     float y;
-    float armLength = 80;
+    float armLength = 20;
     int _ammo;
     //Bullet _bullet;
 
@@ -30,12 +30,33 @@ class Weapon{
     void drawIt(){
         pushMatrix();
         translate(x, y);
-        float angle = atan2(mouseY-height/2,mouseX-width/2);
+        float angle = atan2(mouseY - y, mouseX - x);
         rotate(angle);
+
+        // Bras
         stroke(0);
         strokeWeight(12);
-        quad(8,6,17,6,19,2,6,2);
+        stroke(0);
+        strokeWeight(14);
+        line(0, 0, armLength, 2);
 
+        // canon
+        fill(0);
+        noStroke();
+        rect(armLength, -4, 16, 4);
+
+        // partie arrière
+        rect(armLength - 2.5, -3.5, 4, 7);
+
+        // poignée
+        pushMatrix();
+        translate(armLength + 2, 3.5);
+        rotate(radians(25));
+        rect(-2, -2, 4, 8);
+        popMatrix();
+        fill(0);
+        rect(armLength + 2.5, -3, 5, 1.5);
+        
         popMatrix();
     }
     void update(){

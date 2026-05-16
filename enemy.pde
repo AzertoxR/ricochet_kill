@@ -24,6 +24,7 @@ class Enemy {
 
         initJoints();
     }
+    
     void initJoints() {
 
         head = new PVector(x, y-24);

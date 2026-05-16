@@ -240,6 +240,8 @@ class Game {
 
     if (!_weapon.shoot()) return;
 
+    _sound.playShoot();
+
     float angle = atan2(
       my - _player._cellY,
       mx - _player._cellX

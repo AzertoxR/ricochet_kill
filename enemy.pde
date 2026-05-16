@@ -59,6 +59,9 @@ class Enemy {
         velFootR= new PVector(0, 0);
     }
     void die(float impactVx, float impactVy) {
+        if (!alive) return;
+
+        _sound.playEnemyDeath();
         alive = false;
         ragdoll = true;
 

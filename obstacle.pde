@@ -153,7 +153,7 @@ class ExplosiveObject {
     pushStyle();
 
     if (_exploding) {
-
+      _sound.playExplosion();
       float progress = (float)_timer / _duration;
 
       float r = _radius * progress;

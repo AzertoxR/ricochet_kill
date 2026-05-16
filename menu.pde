@@ -34,6 +34,10 @@ class Menu {
                     win_menu_setup();
                     win_menu_draw();
                 }
+                else if(_game._state == GameState.LOSE){
+                    loose_menu_setup();
+                    loose_menu_draw();
+                }
                 break;
 
             case MAIN_MENU :
@@ -335,6 +339,29 @@ class Menu {
         }
     }
 
+    void loose_menu_setup(){
+        clear_button();
+
+        String[] labels = {"Accueil", "Recommencer"};
+        float buttonW = 280;
+        float buttonH = 70;
+        float gap = 22;
+        float totalW = labels.length * buttonW + (labels.length - 1) * gap;
+        float startX = width/2 - totalW/2;
+        float y = height - 135;
+
+        for (int i = 0; i < labels.length; i++) {
+            float x = startX + i * (buttonW + gap);
+            _list_button.add(new Button(x, y, buttonW, buttonH, labels[i]));
+        }
+
+    }
+
+    void loose_menu_draw(){
+        for (Button but : _list_button){
+            but.draw_button();
+        }
+    }
     void win_menu_draw(){
         for (Button but : _list_button){
             but.draw_button();
@@ -417,6 +444,7 @@ class Menu {
     void quit_button (){
         exit();
     }
+
     void clear_board(){
         clear_button();
         background(0);

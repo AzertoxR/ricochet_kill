@@ -3,12 +3,12 @@ class Menu {
     int _state;
     int _old_state;
     // Background
-    PImage _title_sprite = loadImage("img/title.png");
+    PImage _title_sprite = loadImage("data/img/title.png");
 
     ArrayList<Button> _list_button;
     String[] _button_text = {"Jouer","Highscore","Paramètres","Quitter"};
 
-    Button _back_button = new Button(BACK_BUT_POS.x,BACK_BUT_POS.y,"img/Back_button.png");
+    Button _back_button = new Button(BACK_BUT_POS.x,BACK_BUT_POS.y,"data/img/Back_button.png");
 
     //Alt menu
     Highscore _hs_menu;

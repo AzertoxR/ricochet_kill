@@ -135,7 +135,7 @@ class Game {
     textSize(20);
     textAlign(LEFT, TOP);
 
-    text("Munitions : " + _weapon.getAmmo(), 20, 20);
+    text("Munitions : " + _weapon.getAmmo(), GRID_X + 20, GRID_Y + 20);
   }
 
 

@@ -4,8 +4,8 @@ final int COLS = 20;
 final int ROWS = 20;
 final int HUD_HEIGHT = 0;
 
-final int GRID_X = 0;
-final int GRID_Y = 0;
+int GRID_X = 0;
+int GRID_Y = 0;
 
 final int WINDOW_W = 1600;
 final int WINDOW_H = 900;
@@ -24,7 +24,7 @@ final int FONT_TITLE_SIZE = 100;
 //Button pos
 ArrayList<PVector> POS_BUTTON_MAIN = new ArrayList<PVector>();
 final PVector DIM_BUT = new PVector (500,100);
-final PVector BACK_BUT_POS = new PVector(40, 40);
+PVector BACK_BUT_POS;
 
 final color MAIN_C = color(253,169,135);
 final color SECONDARY_C = color (216,70,37);

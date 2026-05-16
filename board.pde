@@ -180,8 +180,8 @@ class Board {
     // P1 appelle hit() sur les caisses touchées ; lit la bbox via get*() pour rebond.
     ArrayList<Crate> getCrates() { return _crates; }
 
-    int   pixelToCol(float px) { return (int)((px - GRID_X) / CELL_SIZE); }
-    int   pixelToRow(float py) { return (int)((py - GRID_Y) / CELL_SIZE); }
+    int   pixelToCol(float px) { return floor((px - GRID_X) / CELL_SIZE); }
+    int   pixelToRow(float py) { return floor((py - GRID_Y) / CELL_SIZE); }
     float colToX(int col)      { return GRID_X + col * CELL_SIZE; }
     float rowToY(int row)      { return GRID_Y + row * CELL_SIZE; }
     float cellCenterX(int col) { return colToX(col) + CELL_SIZE * 0.5; }
@@ -218,7 +218,7 @@ class Board {
   
     void update() {
         if (_staticLayer != null){
-            image(_staticLayer, 0 , 0);
+            image(_staticLayer, GRID_X, GRID_Y);
         }
         // Objets roulants
         for (int i = _rollers.size() - 1; i >= 0; i--) {

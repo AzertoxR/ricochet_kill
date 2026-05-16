@@ -25,7 +25,7 @@ class Highscore{
     }
 
     String[] read_highscore_file (){
-        String[] contenu = loadStrings("highscore.txt");
+        String[] contenu = loadStrings("/data/highscore.txt");
         printArray(contenu);
         return contenu;
 

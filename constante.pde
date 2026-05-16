@@ -1,14 +1,5 @@
-final int CELL_SIZE  = 50;
+final int CELL_SIZE = 50;
 
-final int COLS = 20;
-final int ROWS = 20;
-final int HUD_HEIGHT = 0;
-
-int GRID_X = 0;
-int GRID_Y = 0;
-
-final int WINDOW_W = 1600;
-final int WINDOW_H = 900;
 
 //Game state
 final int MAIN_MENU = 0;

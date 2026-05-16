@@ -1,5 +1,6 @@
 class Enemy {
     float x, y;
+    boolean alive= true;
 
     // Points d'articulation
     PVector head;
@@ -17,14 +18,13 @@ class Enemy {
     PVector footL;
     PVector footR;
 
-    boolean alive = true;
     Enemy(float x, float y) {
         this.x = x;
         this.y = y;
 
         initJoints();
     }
-
+    
     void initJoints() {
 
         head = new PVector(x, y-24);
@@ -42,9 +42,14 @@ class Enemy {
         footL = new PVector(x-4, y+24);
         footR = new PVector(x+4, y+24);
     }
-
+    void kill() {
+        alive = false;
+    }
+    boolean isAlive() {
+        return alive;
+    }
     void drawIt() {
-        if (!alive) return;
+
         fill(0);
         noStroke();
 

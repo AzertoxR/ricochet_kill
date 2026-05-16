@@ -107,6 +107,7 @@ class Game {
     _weapon.update();
 
     for (Enemy e : _enemies) {
+      e.updateRagdoll();
       e.drawIt();
     }
 
@@ -346,7 +347,9 @@ class Game {
         float d = dist(ex._x, ex._y, e.x, e.y);
   
         if (d < ex.getExplosionRadius()) {
-          e.alive = false;
+          PVector dir = new PVector(e.x - ex._x, e.y - ex._y);
+          dir.normalize();
+          e.die(dir.x * 3, dir.y * 3);
         }
       }
     }
@@ -365,7 +368,9 @@ class Game {
         float d = dist(r._x, r._y, e.x, e.y);
   
         if (d < r._radius + 18) {
-          e.alive = false;
+          PVector dir = new PVector(e.x - r._x, e.y - r._y);
+          dir.normalize();
+          e.die(dir.x * 2, dir.y * 2);
         }
       }
     }

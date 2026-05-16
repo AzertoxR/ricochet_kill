@@ -228,7 +228,7 @@ class Bullet {
         enemyW, enemyH
         )) {
 
-        enemy.alive = false;
+        enemy.die(vx, vy);
 
         // la balle disparaît après impact
         alive = false;

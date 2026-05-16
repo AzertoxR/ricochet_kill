@@ -43,6 +43,7 @@ class Board {
     int _nbRows;
     int _nbCols;
     int _levelIndex;
+    String _levelFile;
 
     // R B C converties en X dès le parsing ;
     ArrayList<RollingObject>   _rollers;
@@ -50,24 +51,42 @@ class Board {
     ArrayList<Crate>           _crates;
 
     Board(int lvlIndex) {
+        this(str(lvlIndex) + ".txt", lvlIndex);
+    }
+
+    Board(String levelFile) {
         _bg          = loadImage("img/background.png");
         _blockSprite = loadImage("img/right_wall.png");
         _rollers     = new ArrayList<RollingObject>();
         _explosives  = new ArrayList<ExplosiveObject>();
         _crates      = new ArrayList<Crate>();
-        loadLevel(lvlIndex);
+        loadLevel(levelFile, levelIndexFromFile(levelFile));
+    }
+
+    Board(String levelFile, int lvlIndex) {
+        _bg          = loadImage("img/background.png");
+        _blockSprite = loadImage("img/right_wall.png");
+        _rollers     = new ArrayList<RollingObject>();
+        _explosives  = new ArrayList<ExplosiveObject>();
+        _crates      = new ArrayList<Crate>();
+        loadLevel(levelFile, lvlIndex);
     }
 
     void loadLevel(int n) {
+        loadLevel(str(n) + ".txt", n);
+    }
+
+    void loadLevel(String levelFile, int n) {
         _levelIndex = n;
+        _levelFile = levelFile;
         _rollers.clear();
         _explosives.clear();
         _crates.clear();
 
-        String[] lines = loadStrings("data/lvl/" + n + ".txt");
+        String[] lines = loadStrings("data/lvl/" + levelFile);
 
         if (lines == null || lines.length == 0) {
-            println("[Board] ERREUR : data/lvl/" + n + ".txt introuvable.");
+            println("[Board] ERREUR : data/lvl/" + levelFile + " introuvable.");
             _nbRows = ROWS;
             _nbCols = COLS;
             _cells  = new TypeCells[_nbRows][_nbCols];
@@ -87,6 +106,20 @@ class Board {
             + " | crates=" + _crates.size());
 
         bakeStaticLayer();
+    }
+
+    int levelIndexFromFile(String levelFile) {
+        String name = levelFile;
+        int dot = name.lastIndexOf('.');
+        if (dot > 0) {
+            name = name.substring(0, dot);
+        }
+
+        try {
+            return Integer.parseInt(name);
+        } catch (Exception e) {
+            return 1;
+        }
     }
 
     void fillEmpty() {

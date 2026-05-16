@@ -12,14 +12,48 @@ class Game {
   ArrayList<Bullet> _bullets = new ArrayList<Bullet>();
 
   int _n_lvl = 1;
+  String _levelFile = "1.txt";
   GameState _state = GameState.PLAYING;
 
   boolean _canShoot = true;
 
 
   Game() {
-    _board = new Board(_n_lvl);
+    this(1);
+  }
 
+
+  Game(int levelIndex) {
+    startLevel(levelIndex);
+  }
+
+
+  Game(String levelFile) {
+    startLevel(levelFile);
+  }
+
+
+  void startLevel(int levelIndex) {
+    _n_lvl = levelIndex;
+    _levelFile = str(levelIndex) + ".txt";
+    initializeFromBoard(new Board(levelIndex));
+  }
+
+
+  void startLevel(String levelFile) {
+    _levelFile = levelFile;
+    _n_lvl = levelIndexFromFile(levelFile);
+    initializeFromBoard(new Board(levelFile));
+  }
+
+
+  void initializeFromBoard(Board board) {
+    _board = board;
+    _enemies.clear();
+    _bullets.clear();
+    _state = GameState.PLAYING;
+    _canShoot = true;
+    
     PVector pSpawn = _board.getPlayerSpawn();
 
     _player = new Player((int)pSpawn.x, (int)pSpawn.y);
@@ -29,6 +63,21 @@ class Game {
 
     for (PVector spawn : enemySpawns) {
       _enemies.add(new Enemy(spawn.x, spawn.y));
+    }
+  }
+
+
+  int levelIndexFromFile(String levelFile) {
+    String name = levelFile;
+    int dot = name.lastIndexOf('.');
+    if (dot > 0) {
+      name = name.substring(0, dot);
+    }
+
+    try {
+      return Integer.parseInt(name);
+    } catch (Exception e) {
+      return 1;
     }
   }
 

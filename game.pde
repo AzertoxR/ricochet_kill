@@ -77,6 +77,24 @@ class Game {
   }
 
 
+  void drawPaused() {
+    _board.drawSnapshot();
+
+    _player.drawIt();
+    _weapon.drawIt();
+
+    for (Enemy e : _enemies) {
+      e.drawIt();
+    }
+
+    for (Bullet b : _bullets) {
+      b.display();
+    }
+
+    drawHUD();
+  }
+
+
   void checkWinLose() {
     boolean allDead = true;
 

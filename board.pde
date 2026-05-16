@@ -245,6 +245,24 @@ class Board {
         }
     }
 
+    void drawSnapshot() {
+        if (_staticLayer != null){
+            image(_staticLayer, GRID_X, GRID_Y);
+        }
+
+        for (RollingObject r : _rollers) {
+            r.draw();
+        }
+
+        for (ExplosiveObject e : _explosives) {
+            e.draw();
+        }
+
+        for (Crate c : _crates) {
+            c.draw();
+        }
+    }
+
     void bakeScaffold(PGraphics pg, int col, int row) {
       float x = col * CELL_SIZE;
       float y = row * CELL_SIZE;

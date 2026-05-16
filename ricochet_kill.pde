@@ -1,5 +1,6 @@
 Game _game;
 Menu _menu;
+SaveManager _save;
 
 void setup(){
     stroke(255);
@@ -8,6 +9,7 @@ void setup(){
     FONT = createFont("data/font/Retro_Gaming.ttf", 128);
     setup_pos();
     textFont(FONT);
+    _save = new SaveManager();
     _menu = new Menu();
     _game = new Game();
 }
@@ -18,6 +20,10 @@ void draw(){
 
 void mousePressed(){
   _menu.mousePressed();
+}
+
+void keyPressed(){
+  _menu.keyPressed();
 }
 
 void settings(){

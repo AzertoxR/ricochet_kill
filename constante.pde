@@ -2,13 +2,13 @@ final int CELL_SIZE  = 50;
 
 final int COLS = 20;
 final int ROWS = 20;
-final int HUD_HEIGHT = 64;
+final int HUD_HEIGHT = 0;
 
 final int GRID_X = 0;
 final int GRID_Y = 0;
 
-final int WINDOW_W = COLS * CELL_SIZE;
-final int WINDOW_H = ROWS * CELL_SIZE + HUD_HEIGHT;
+final int WINDOW_W = 1600;
+final int WINDOW_H = 900;
 
 //Game state
 final int MAIN_MENU = 0;

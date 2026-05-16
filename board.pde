@@ -191,30 +191,35 @@ class Board {
     // Pré-rend fond + blocs Wall dans _staticLayer.
     // Appelé par loadLevel(). Rappeler si cellule détruite.
     void bakeStaticLayer() {
-        int canvasW = _nbCols * CELL_SIZE;
-        int canvasH = _nbRows * CELL_SIZE + HUD_HEIGHT;
-
-        _staticLayer = createGraphics(canvasW, canvasH);
-        _staticLayer.beginDraw();
-        _staticLayer.background(0);
-
-        if (_bg != null)
+      int canvasW = WINDOW_W;
+      int canvasH = WINDOW_H;
+    
+      _staticLayer = createGraphics(canvasW, canvasH);
+      _staticLayer.beginDraw();
+    
+      _staticLayer.background(0);
+    
+      if (_bg != null) {
         _staticLayer.image(_bg, 0, 0, canvasW, canvasH);
-
-        for (int row = 0; row < _nbRows; row++)
-            for (int col = 0; col < _nbCols; col++)
-                if (_cells[row][col] == TypeCells.Wall)
-                    bakeScaffold(_staticLayer, col, row);
-
-        _staticLayer.endDraw();
+      }
+    
+      for (int row = 0; row < _nbRows; row++) {
+        for (int col = 0; col < _nbCols; col++) {
+          if (_cells[row][col] == TypeCells.Wall) {
+            bakeScaffold(_staticLayer, col, row);
+          }
+        }
+      }
+    
+      _staticLayer.endDraw();
     }
 
     void setup() { }
-
+  
     void update() {
-        if (_staticLayer != null)
-            image(_staticLayer, GRID_X, GRID_Y);
-
+        if (_staticLayer != null){
+            image(_staticLayer, 0 , 0);
+        }
         // Objets roulants
         for (int i = _rollers.size() - 1; i >= 0; i--) {
             RollingObject r = _rollers.get(i);
@@ -241,13 +246,14 @@ class Board {
     }
 
     void bakeScaffold(PGraphics pg, int col, int row) {
-        float x = col * CELL_SIZE;
-        float y = row * CELL_SIZE;
-        if (_blockSprite != null) {
-            pg.image(_blockSprite, x, y, CELL_SIZE, CELL_SIZE);
-        } else {
-            bakeScaffoldProcedural(pg, x, y);
-        }
+      float x = col * CELL_SIZE;
+      float y = row * CELL_SIZE;
+    
+      if (_blockSprite != null) {
+        pg.image(_blockSprite, x, y, CELL_SIZE, CELL_SIZE);
+      } else {
+        bakeScaffoldProcedural(pg, x, y);
+      }
     }
 
     void bakeScaffoldProcedural(PGraphics pg, float x, float y) {

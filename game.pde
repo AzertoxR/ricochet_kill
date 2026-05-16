@@ -40,6 +40,9 @@ class Game {
 
   void update() {
     _board.update();
+    
+    checkExplosionDamage();
+    checkRollingDamage();
 
     _player.drawIt();
     _weapon.update();
@@ -139,7 +142,7 @@ class Game {
   void drawWinScreen() {
     fill(0, 180, 0, 200);
     rect(0, 0, width, height);  
-
+   
     fill(255);
     textSize(72);
     textAlign(CENTER, CENTER);
@@ -161,5 +164,42 @@ class Game {
 
     textSize(28);
     text("Tu as fini toutes les munitions comme un guignol", width / 2, height / 2 + 40);
+  }
+  
+  void checkExplosionDamage() {
+    ArrayList<ExplosiveObject> explosives = _board.getExplosives();
+  
+    for (ExplosiveObject ex : explosives) {
+      if (!ex.isExploding()) continue;
+  
+      for (Enemy e : _enemies) {
+        if (!e.alive) continue;
+  
+        float d = dist(ex._x, ex._y, e.x, e.y);
+  
+        if (d < ex.getExplosionRadius()) {
+          e.alive = false;
+        }
+      }
+    }
+  }
+  
+  
+  void checkRollingDamage() {
+    ArrayList<RollingObject> rollers = _board.getRollers();
+  
+    for (RollingObject r : rollers) {
+      if (!r._active) continue;
+  
+      for (Enemy e : _enemies) {
+        if (!e.alive) continue;
+  
+        float d = dist(r._x, r._y, e.x, e.y);
+  
+        if (d < r._radius + 18) {
+          e.alive = false;
+        }
+      }
+    }
   }
 }

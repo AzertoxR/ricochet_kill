@@ -2,10 +2,11 @@ Game _game;
 Menu _menu;
 
 void setup(){
+    fullScreen();
     stroke(255);
     background(0);
     BG_MENU = loadImage("data/img/background_menu.png");
-    FONT = createFont("data/font/Retro_Gaming.ttf", 128);
+    FONT = createFont("/data/font/Retro_Gaming.ttf",128);
     setup_pos();
     textFont(FONT);
     _menu = new Menu();
@@ -13,26 +14,18 @@ void setup(){
 }
 
 void draw(){
-  _menu.draw();
+    _menu.draw();
 }
 
 void mousePressed(){
-  _menu.mousePressed();
-}
-
-void settings(){
-    fullScreen();
+    _menu.mousePressed();
 }
 
 void setup_pos(){
-    POS_BUTTON_MAIN.clear();
-    GRID_X = (width - WINDOW_W) / 2;
-    GRID_Y = (height - WINDOW_H) / 2;
-
-    for (int i = 0; i < 8; i++){
-        POS_BUTTON_MAIN.add(new PVector(width/2 - DIM_BUT.x/2, height/8*4 + i*DIM_BUT.y + i*10));
+    for (int i =0; i <= 7 ; i++){
+        POS_BUTTON_MAIN.add(new PVector(width/2 -DIM_BUT.x/2, height/8*4+i*DIM_BUT.y+i*10));
     }
 
-    float bgWidth = BG_MENU != null ? BG_MENU.width : WINDOW_W;
-    BACK_BUT_POS = new PVector((width - bgWidth)/2 - 60, height - 50);
+    BACK_BUT_POS = new PVector((1920-BG_MENU.width)/2-60,height-50 );
+
 }

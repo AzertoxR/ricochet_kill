@@ -191,15 +191,15 @@ class Board {
     // Pré-rend fond + blocs Wall dans _staticLayer.
     // Appelé par loadLevel(). Rappeler si cellule détruite.
     void bakeStaticLayer() {
-        int canvasW = COLS * CELL_SIZE;
-        int canvasH = ROWS * CELL_SIZE + HUD_HEIGHT;
+        int canvasW = _nbCols * CELL_SIZE;
+        int canvasH = _nbRows * CELL_SIZE + HUD_HEIGHT;
 
         _staticLayer = createGraphics(canvasW, canvasH);
         _staticLayer.beginDraw();
         _staticLayer.background(0);
 
         if (_bg != null)
-        _staticLayer.image(_bg, GRID_X, GRID_Y);
+        _staticLayer.image(_bg, 0, 0, canvasW, canvasH);
 
         for (int row = 0; row < _nbRows; row++)
             for (int col = 0; col < _nbCols; col++)
@@ -241,8 +241,8 @@ class Board {
     }
 
     void bakeScaffold(PGraphics pg, int col, int row) {
-        float x = colToX(col);
-        float y = rowToY(row);
+        float x = col * CELL_SIZE;
+        float y = row * CELL_SIZE;
         if (_blockSprite != null) {
             pg.image(_blockSprite, x, y, CELL_SIZE, CELL_SIZE);
         } else {
@@ -272,4 +272,27 @@ class Board {
 
         pg.strokeWeight(1);
     }
+    PVector getPlayerSpawn() {
+      for (int row = 0; row < _nbRows; row++) {
+        for (int col = 0; col < _nbCols; col++) {
+          if (isPlayerSpawn(row, col)) {
+            return new PVector(cellCenterX(col), cellCenterY(row));
+          }
+        }
+      }
+      return new PVector(width / 2, height / 2);
+    }
+    
+   ArrayList<PVector> getEnemySpawns() {ArrayList<PVector> spawns = new ArrayList<PVector>();
+  
+    for (int row = 0; row < _nbRows; row++) {
+      for (int col = 0; col < _nbCols; col++) {
+        if (isEnemySpawn(row, col)) {
+          spawns.add(new PVector(cellCenterX(col), cellCenterY(row)));
+        }
+      }
+    }
+  
+    return spawns;
+  }
 }

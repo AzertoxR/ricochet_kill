@@ -1,5 +1,14 @@
-final int CELL_SIZE = 50;
+final int CELL_SIZE  = 50;
 
+final int COLS = 20;
+final int ROWS = 20;
+final int HUD_HEIGHT = 64;
+
+final int GRID_X = 0;
+final int GRID_Y = 0;
+
+final int WINDOW_W = COLS * CELL_SIZE;
+final int WINDOW_H = ROWS * CELL_SIZE + HUD_HEIGHT;
 
 //Game state
 final int MAIN_MENU = 0;
@@ -22,9 +31,3 @@ final color SECONDARY_C = color (216,70,37);
 
 PImage BG_MENU;
 PFont FONT;
-
-final int ROWS = 12;
-final int COLS = 18;
-final int GRID_X = 0;
-final int GRID_Y = 0;
-final int HUD_HEIGHT = 0;

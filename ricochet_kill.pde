@@ -2,7 +2,6 @@ Game _game;
 Menu _menu;
 
 void setup(){
-  size(1536,1024);
   BG_MENU = loadImage("img/background.png");
 
   POS_BUTTON_MAIN.add(new PVector(width/2 - 250, 350));
@@ -20,4 +19,8 @@ void draw(){
 
 void mousePressed(){
   _menu.mousePressed();
+}
+
+void settings(){
+  size(WINDOW_W,WINDOW_H);
 }

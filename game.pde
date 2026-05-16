@@ -1,191 +1,165 @@
+enum GameState {
+  PLAYING, WIN, LOSE
+}
+
 class Game {
 
-  // Plateau / niveau
   Board _board;
-
-  // Arme du joueur
   Weapon _weapon;
-
-  // Joueur
   Player _player;
 
-  // Ennemi principal
-  Enemy _enemy;
-
-  // Numéro du niveau actuel
-  int _n_lvl = 1;
-
-  // Nombre de munitions restantes
-  int maxBullets = 3;
-
-  // État victoire
-  boolean _victory = false;
-
-  // État défaite
-  boolean _gameOver = false;
-
-  // Liste des balles actives
+  ArrayList<Enemy> _enemies = new ArrayList<Enemy>();
   ArrayList<Bullet> _bullets = new ArrayList<Bullet>();
 
+  int _n_lvl = 1;
+  GameState _state = GameState.PLAYING;
 
-  // Constructeur
+  boolean _canShoot = true;
+
+
   Game() {
-
-    // Création du plateau
     _board = new Board(_n_lvl);
 
-    // Création du joueur
-    _player = new Player(width / 2, height / 2);
+    PVector pSpawn = _board.getPlayerSpawn();
 
-    // Création de l’arme
-    _weapon = new Weapon(width / 2, height / 2);
+    _player = new Player((int)pSpawn.x, (int)pSpawn.y);
+    _weapon = new Weapon(pSpawn.x, pSpawn.y, 10);
 
-    // Création de l’ennemi
-    _enemy = new Enemy(width / 3, height / 3);
+    ArrayList<PVector> enemySpawns = _board.getEnemySpawns();
+
+    for (PVector spawn : enemySpawns) {
+      _enemies.add(new Enemy(spawn.x, spawn.y));
+    }
   }
 
 
-  // Setup du jeu
   void setup() {
     _board.setup();
   }
 
 
-  // Boucle principale du jeu
   void update() {
-
-    // Affichage du plateau
     _board.update();
 
-    // Si victoire -> écran victoire
-    if (_victory) {
-      drawVictory();
-      return;
-    }
-
-    // Si défaite -> écran game over
-    if (_gameOver) {
-      drawGameOver();
-      return;
-    }
-
-    // Affichage joueur
     _player.drawIt();
-
-    // Affichage ennemi si vivant
-    if (_enemy != null && _enemy.alive) {
-      _enemy.drawIt();
-    }
-
-    // Mise à jour de l’arme
     _weapon.update();
 
+    for (Enemy e : _enemies) {
+      e.drawIt();
+    }
 
-    // Boucle des balles
+    // on part de la fin pour pouvoir supprimer les balles sans bug
     for (int i = _bullets.size() - 1; i >= 0; i--) {
-
-      // Récupération balle
       Bullet b = _bullets.get(i);
 
-      // Update balle
-      b.update(_board, _enemy);
-
-      // Affichage balle
+      b.update(_board, _enemies);
       b.display();
 
-      // Si ennemi mort -> victoire
-      if (_enemy != null && !_enemy.alive) {
-        _victory = true;
-      }
-
-      // Suppression balle morte
       if (!b.alive) {
         _bullets.remove(i);
       }
     }
 
-    // Affichage des munitions
-    drawAmmo();
+    if (_state == GameState.PLAYING) {
+      checkWinLose();
+    }
 
+    drawHUD();
 
-    // Condition de défaite :
-    // plus de munitions ET plus de balles à l’écran
-    if (maxBullets <= 0 &&
-        _bullets.size() == 0 &&
-        !_victory) {
-
-      _gameOver = true;
+    if (_state == GameState.WIN) {
+      drawWinScreen();
+    } else if (_state == GameState.LOSE) {
+      drawLoseScreen();
     }
   }
 
 
-  // Fonction de tir
+  void checkWinLose() {
+    boolean allDead = true;
+
+    for (Enemy e : _enemies) {
+      if (e.alive) {
+        allDead = false;
+        break;
+      }
+    }
+
+    if (allDead) {
+      _state = GameState.WIN;
+      return;
+    }
+
+    // on attend que les balles aient fini de bouger avant de perdre
+    if (!_weapon.hasAmmo() && _bullets.size() == 0) {
+      _state = GameState.LOSE;
+    }
+  }
+
+
   void shoot(float mx, float my) {
+    if (_state != GameState.PLAYING) return;
 
-    // Empêche de tirer après victoire/défaite
-    if (_victory || _gameOver) return;
+    if (!_weapon.shoot()) return;
 
-    // Plus de munitions
-    if (maxBullets <= 0) return;
-
-    // Calcul angle souris -> joueur
     float angle = atan2(
       my - _player._cellY,
       mx - _player._cellX
     );
 
-    // Création balle
-    _bullets.add(
-      new Bullet(
-        _player._cellX,
-        _player._cellY,
-        angle
-      )
-    );
-
-    // Retire une munition
-    maxBullets--;
+    _bullets.add(new Bullet(_player._cellX, _player._cellY, angle));
   }
 
 
-  // Détection clic souris
-  void mousePressed() {
+  void handleShoot() {
     shoot(mouseX, mouseY);
   }
 
 
-  // Affichage du nombre de munitions
-  void drawAmmo() {
+  void mousePressed() {
+    // sinon le clic sur "jouer" peut aussi tirer
+    if (_canShoot) {
+      _canShoot = false;
+      return;
+    }
 
+    handleShoot();
+  }
+
+
+  void drawHUD() {
     fill(255);
-
+    noStroke();
+    textSize(20);
     textAlign(LEFT, TOP);
-    textSize(24);
 
-    text("Munitions : " + maxBullets, 20, 20);
+    text("Munitions : " + _weapon.getAmmo(), 20, 20);
   }
 
 
-  // Écran victoire
-  void drawVictory() {
+  void drawWinScreen() {
+    fill(0, 180, 0, 200);
+    rect(0, 0, width, height);  
 
     fill(255);
-
+    textSize(72);
     textAlign(CENTER, CENTER);
-    textSize(64);
+    text("Ti un tigre le sang !", width / 2, height / 2 - 40);
 
-    text("VICTOIRE", width / 2, height / 2);
+    textSize(28);
+    text("Tu les as tous marave bien chourave", width / 2, height / 2 + 40);
   }
 
 
-  // Écran défaite
-  void drawGameOver() {
+  void drawLoseScreen() {
+    fill(180, 0, 0, 200);
+    rect(0, 0, width, height);
 
-    fill(255, 0, 0);
-
+    fill(255);
+    textSize(72);
     textAlign(CENTER, CENTER);
-    textSize(64);
+    text("Espece de hmar", width / 2, height / 2 - 40);
 
-    text("GAME OVER", width / 2, height / 2);
+    textSize(28);
+    text("Tu as fini toutes les munitions comme un guignol", width / 2, height / 2 + 40);
   }
 }

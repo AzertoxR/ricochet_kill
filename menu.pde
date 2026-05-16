@@ -30,6 +30,10 @@ class Menu {
             case GAME :
                 clear_board();
                 draw_game();
+                if (_game._state == GameState.WIN) {
+                    win_menu_setup();
+                    win_menu_draw();
+                }
                 break;
 
             case MAIN_MENU :
@@ -122,13 +126,28 @@ class Menu {
                         _old_state = -1;
                         break;
 
+                    case "Accueil" :
+                        _state = MAIN_MENU;
+                        _old_state = -1;
+                        break;
+
+                    case "Recommencer" :
+                        _game = new Game(_game._levelFile);
+                        _state = GAME;
+                        _old_state = -1;
+                        break;
+
+                    case "Niveau suivant" :
+                        launch_next_level_or_select();
+                        break;
+
                 }            
             }
         }
         if (stateBeforeClick == LEVEL_SELECT && clickedButton) {
             launch_level_from_click();
         }
-        if (_state == GAME && !clickedButton) _game.mousePressed();
+        if (_state == GAME && _game._state == GameState.PLAYING && !clickedButton) _game.mousePressed();
         if (_state != MAIN_MENU && _state != PAUSE && _state != GAME){
             if(_back_button.is_hovered()){
                 _state = _old_state;
@@ -138,7 +157,7 @@ class Menu {
     }
 
     void keyPressed(){
-        if (key == ESC && (_state == GAME || _state == PAUSE)) {
+        if (key == ESC && ((_state == GAME && _game._state == GameState.PLAYING) || _state == PAUSE)) {
             key = 0;
 
             if (_state == GAME) {
@@ -148,6 +167,8 @@ class Menu {
                 _state = GAME;
                 _old_state = -1;
             }
+        } else if (_state == GAME) {
+            _game.keyPressed();
         }
     }
 
@@ -295,6 +316,57 @@ class Menu {
             return "Niveau " + level;
         }
         return fileName;
+    }
+
+    void win_menu_setup(){
+        clear_button();
+
+        String[] labels = {"Accueil", "Recommencer", "Niveau suivant"};
+        float buttonW = 280;
+        float buttonH = 70;
+        float gap = 22;
+        float totalW = labels.length * buttonW + (labels.length - 1) * gap;
+        float startX = width/2 - totalW/2;
+        float y = height - 135;
+
+        for (int i = 0; i < labels.length; i++) {
+            float x = startX + i * (buttonW + gap);
+            _list_button.add(new Button(x, y, buttonW, buttonH, labels[i]));
+        }
+    }
+
+    void win_menu_draw(){
+        for (Button but : _list_button){
+            but.draw_button();
+        }
+    }
+
+    void launch_next_level_or_select(){
+        String nextLevel = next_level_file(_game._levelFile);
+
+        if (nextLevel != null) {
+            _game = new Game(nextLevel);
+            _state = GAME;
+            _old_state = -1;
+        } else {
+            _state = LEVEL_SELECT;
+            _old_state = MAIN_MENU;
+        }
+    }
+
+    String next_level_file(String currentLevelFile){
+        String[] levels = get_level_files();
+
+        for (int i = 0; i < levels.length; i++) {
+            if (levels[i].equals(currentLevelFile)) {
+                if (i + 1 < levels.length) {
+                    return levels[i + 1];
+                }
+                return null;
+            }
+        }
+
+        return levels.length > 0 ? levels[0] : null;
     }
 
     void pause_menu_setup(){

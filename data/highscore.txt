@@ -1,5 +1,5 @@
-20
-13
-9
-8
-5
+AzertoxR;300
+AzertoxR;300
+Joueur;20
+Joueur;13
+Joueur;9

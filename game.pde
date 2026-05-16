@@ -13,9 +13,14 @@ class Game {
 
   int _n_lvl = 1;
   String _levelFile = "1.txt";
+  int _score = 0;
   GameState _state = GameState.PLAYING;
 
   boolean _canShoot = true;
+  boolean _winHighscoreChecked = false;
+  boolean _winHighscoreQualified = false;
+  boolean _winHighscoreSaved = false;
+  String _highscorePseudo = "";
 
 
   Game() {
@@ -51,8 +56,13 @@ class Game {
     _board = board;
     _enemies.clear();
     _bullets.clear();
+    _score = 0;
     _state = GameState.PLAYING;
     _canShoot = true;
+    _winHighscoreChecked = false;
+    _winHighscoreQualified = false;
+    _winHighscoreSaved = false;
+    _highscorePseudo = "";
     
     PVector pSpawn = _board.getPlayerSpawn();
 
@@ -116,6 +126,7 @@ class Game {
       checkWinLose();
     }
 
+    updateScore();
     drawHUD();
 
     if (_state == GameState.WIN) {
@@ -155,7 +166,9 @@ class Game {
     }
 
     if (allDead) {
+      updateScore();
       _state = GameState.WIN;
+      prepareWinHighscore();
       return;
     }
 
@@ -163,6 +176,61 @@ class Game {
     if (!_weapon.hasAmmo() && _bullets.size() == 0) {
       _state = GameState.LOSE;
     }
+  }
+
+
+  void updateScore() {
+    int deadEnemies = 0;
+
+    for (Enemy e : _enemies) {
+      if (!e.alive) {
+        deadEnemies++;
+      }
+    }
+
+    _score = deadEnemies * 100;
+  }
+
+
+  void prepareWinHighscore() {
+    if (_winHighscoreChecked) return;
+
+    _winHighscoreQualified = _menu._hs_menu.is_highscore(_score);
+    _winHighscoreChecked = true;
+  }
+
+
+  void keyPressed() {
+    if (_state != GameState.WIN || !_winHighscoreQualified || _winHighscoreSaved) return;
+
+    if (key == ENTER || key == RETURN) {
+      _menu._hs_menu.save_score(_highscorePseudo, _score);
+      _winHighscoreSaved = true;
+      return;
+    }
+
+    if (key == BACKSPACE) {
+      if (_highscorePseudo.length() > 0) {
+        _highscorePseudo = _highscorePseudo.substring(0, _highscorePseudo.length() - 1);
+      }
+      return;
+    }
+
+    if (key == DELETE || key == CODED) return;
+
+    if (_highscorePseudo.length() < 12 && isPseudoChar(key)) {
+      _highscorePseudo += key;
+    }
+  }
+
+
+  boolean isPseudoChar(char c) {
+    return (c >= 'a' && c <= 'z')
+        || (c >= 'A' && c <= 'Z')
+        || (c >= '0' && c <= '9')
+        || c == ' '
+        || c == '_'
+        || c == '-';
   }
 
 
@@ -203,6 +271,9 @@ class Game {
     textAlign(LEFT, TOP);
 
     text("Munitions : " + _weapon.getAmmo(), GRID_X + 20, GRID_Y + 20);
+
+    textAlign(RIGHT, TOP);
+    text("Score : " + _score, GRID_X + WINDOW_W - 20, GRID_Y + 20);
   }
 
 
@@ -217,6 +288,36 @@ class Game {
 
     textSize(28);
     text("Tu les as tous marave bien chourave", width / 2, height / 2 + 40);
+
+    drawHighscorePrompt();
+  }
+
+
+  void drawHighscorePrompt() {
+    if (!_winHighscoreChecked) return;
+
+    fill(255);
+    textAlign(CENTER, CENTER);
+
+    if (_winHighscoreSaved) {
+      textSize(30);
+      text("Score sauvegarde !", width / 2, height / 2 + 105);
+      return;
+    }
+
+    if (_winHighscoreQualified) {
+      textSize(30);
+      text("Nouveau meilleur score : " + _score, width / 2, height / 2 + 105);
+
+      textSize(26);
+      text("Pseudo : " + _highscorePseudo + "_", width / 2, height / 2 + 145);
+
+      textSize(20);
+      text("Appuie sur Entree pour sauvegarder", width / 2, height / 2 + 180);
+    } else {
+      textSize(26);
+      text("Score : " + _score, width / 2, height / 2 + 105);
+    }
   }
 
 

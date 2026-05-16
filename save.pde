@@ -7,6 +7,7 @@ class SaveManager {
     JSONObject save = new JSONObject();
     save.setInt("level", game._n_lvl);
     save.setString("levelFile", game._levelFile);
+    save.setInt("score", game._score);
     save.setString("state", game._state.name());
     save.setBoolean("canShoot", game._canShoot);
     save.setJSONObject("player", savePlayer(game._player));
@@ -31,6 +32,7 @@ class SaveManager {
 
     game._n_lvl = save.getInt("level");
     game._levelFile = save.hasKey("levelFile") ? save.getString("levelFile") : str(game._n_lvl) + ".txt";
+    game._score = save.hasKey("score") ? save.getInt("score") : 0;
     game._state = loadGameState(save.getString("state"));
     game._canShoot = save.getBoolean("canShoot");
     game._board = loadBoard(save.getJSONObject("board"), game._n_lvl, game._levelFile);

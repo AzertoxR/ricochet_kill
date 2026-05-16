@@ -8,7 +8,7 @@ class Menu {
     ArrayList<Button> _list_button;
     String[] _button_text = {"Jouer","Highscore","Paramètres","Quitter"};
 
-    Button _back_button = new Button(BACK_BUT_POS.x,BACK_BUT_POS.y,"/data/img/Back_button.png");
+    Button _back_button = new Button(BACK_BUT_POS.x,BACK_BUT_POS.y,"data/img/Back_button.png");
 
     //Alt menu
     Highscore _hs_menu;
@@ -25,7 +25,6 @@ class Menu {
         switch(_state){
             case GAME :
                 clear_board();
-                _game.setup();
                 draw_game();
                 _back_button.draw_button_wsprite();
                 break;

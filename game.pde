@@ -1,97 +1,205 @@
 enum GameState {
-    PLAYING, WIN, LOSE
+  PLAYING, WIN, LOSE
 }
+
 class Game {
-    Board _board;
-    Weapon _weapon;
-    Player _player;
-    ArrayList<Enemy> _enemies;
-    int _n_lvl = 1;
-    GameState _state = GameState.PLAYING;
 
-    Game(){
-        _board = new Board(_n_lvl);
-        _weapon = new Weapon((width/2),(height/2),10);
-        _player = new Player((width/2),(height/2));
-        _enemies = new ArrayList<Enemy>();
-        _enemies.add(new Enemy((width/3),   (height/3)));
-        _enemies.add(new Enemy((width*2/3), (height/3)));
-        _enemies.add(new Enemy((width/2),   (height*2/3)));
+  Board _board;
+  Weapon _weapon;
+  Player _player;
+
+  ArrayList<Enemy> _enemies = new ArrayList<Enemy>();
+  ArrayList<Bullet> _bullets = new ArrayList<Bullet>();
+
+  int _n_lvl = 1;
+  GameState _state = GameState.PLAYING;
+
+  boolean _canShoot = true;
+
+
+  Game() {
+    _board = new Board(_n_lvl);
+
+    PVector pSpawn = _board.getPlayerSpawn();
+
+    _player = new Player((int)pSpawn.x, (int)pSpawn.y);
+    _weapon = new Weapon(pSpawn.x, pSpawn.y, 10);
+
+    ArrayList<PVector> enemySpawns = _board.getEnemySpawns();
+
+    for (PVector spawn : enemySpawns) {
+      _enemies.add(new Enemy(spawn.x, spawn.y));
     }
+  }
+
+
+  void setup() {
+    _board.setup();
+  }
+
+
+  void update() {
+    _board.update();
     
-    void setup(){
-        _board.setup();
-    }
-    void update(){
-        if (_state == GameState.PLAYING) {
-            checkWinLose();
-        }
-        _board.update();
-        _weapon.update();
-        _player.drawIt();
-        for (Enemy e : _enemies) {
-            e.drawIt();
-        }
+    checkExplosionDamage();
+    checkRollingDamage();
 
-        drawHUD();
+    _player.drawIt();
+    _weapon.update();
 
-        if (_state == GameState.WIN) {
-            drawWinScreen();
-        } else if (_state == GameState.LOSE) {
-            drawLoseScreen();
-        }
-    }
-    void checkWinLose() {
-        boolean allDead = true;
-        for (Enemy e : _enemies) {
-            if (e.isAlive()) {
-                allDead = false;
-                break;
-            }
-        }
-        if (allDead) {
-            _state = GameState.WIN;
-            return;
-        }
-
-        boolean hasLivingEnemy = !allDead;
-        if (!_weapon.hasAmmo() && hasLivingEnemy) {
-            _state = GameState.LOSE;
-        }
-    }
-    void handleShoot() {
-        if (_state != GameState.PLAYING) return;
-        _weapon.shoot();
-    }
-    void drawHUD() {
-        fill(255);
-        noStroke();
-        textSize(20);
-        textAlign(LEFT, TOP);
-        text("Munitions : " + _weapon.getAmmo(), 20, 20);
-    }
-    void drawWinScreen() {
-        fill(0, 180, 0, 200);
-        rect(0, 0, width, height);
-        fill(255);
-        textSize(72);
-        textAlign(CENTER, CENTER);
-        text("Ti un tigre le sang !", width/2, height/2 - 40);
-        textSize(28);
-        text("Tu les as tous marave bien chourave", width/2, height/2 + 40);
-    }
-    void drawLoseScreen() {
-        fill(180, 0, 0, 200);
-        rect(0, 0, width, height);
-        fill(255);
-        textSize(72);
-        textAlign(CENTER, CENTER);
-        text("Espece de hmar", width/2, height/2 - 40);
-        textSize(28);
-        text("Tu as fini toutes les munition comme un guiniole", width/2, height/2 + 40);
+    for (Enemy e : _enemies) {
+      e.drawIt();
     }
 
-    void mousePressed(){
+    // on part de la fin pour pouvoir supprimer les balles sans bug
+    for (int i = _bullets.size() - 1; i >= 0; i--) {
+      Bullet b = _bullets.get(i);
 
+      b.update(_board, _enemies);
+      b.display();
+
+      if (!b.alive) {
+        _bullets.remove(i);
+      }
     }
+
+    if (_state == GameState.PLAYING) {
+      checkWinLose();
+    }
+
+    drawHUD();
+
+    if (_state == GameState.WIN) {
+      drawWinScreen();
+    } else if (_state == GameState.LOSE) {
+      drawLoseScreen();
+    }
+  }
+
+
+  void checkWinLose() {
+    boolean allDead = true;
+
+    for (Enemy e : _enemies) {
+      if (e.alive) {
+        allDead = false;
+        break;
+      }
+    }
+
+    if (allDead) {
+      _state = GameState.WIN;
+      return;
+    }
+
+    // on attend que les balles aient fini de bouger avant de perdre
+    if (!_weapon.hasAmmo() && _bullets.size() == 0) {
+      _state = GameState.LOSE;
+    }
+  }
+
+
+  void shoot(float mx, float my) {
+    if (_state != GameState.PLAYING) return;
+
+    if (!_weapon.shoot()) return;
+
+    float angle = atan2(
+      my - _player._cellY,
+      mx - _player._cellX
+    );
+
+    _bullets.add(new Bullet(_player._cellX, _player._cellY, angle));
+  }
+
+
+  void handleShoot() {
+    shoot(mouseX, mouseY);
+  }
+
+
+  void mousePressed() {
+    // sinon le clic sur "jouer" peut aussi tirer
+    if (_canShoot) {
+      _canShoot = false;
+      return;
+    }
+
+    handleShoot();
+  }
+
+
+  void drawHUD() {
+    fill(255);
+    noStroke();
+    textSize(20);
+    textAlign(LEFT, TOP);
+
+    text("Munitions : " + _weapon.getAmmo(), GRID_X + 20, GRID_Y + 20);
+  }
+
+
+  void drawWinScreen() {
+    fill(0, 180, 0, 200);
+    rect(0, 0, width, height);  
+   
+    fill(255);
+    textSize(72);
+    textAlign(CENTER, CENTER);
+    text("Ti un tigre le sang !", width / 2, height / 2 - 40);
+
+    textSize(28);
+    text("Tu les as tous marave bien chourave", width / 2, height / 2 + 40);
+  }
+
+
+  void drawLoseScreen() {
+    fill(180, 0, 0, 200);
+    rect(0, 0, width, height);
+
+    fill(255);
+    textSize(72);
+    textAlign(CENTER, CENTER);
+    text("Espece de hmar", width / 2, height / 2 - 40);
+
+    textSize(28);
+    text("Tu as fini toutes les munitions comme un guignol", width / 2, height / 2 + 40);
+  }
+  
+  void checkExplosionDamage() {
+    ArrayList<ExplosiveObject> explosives = _board.getExplosives();
+  
+    for (ExplosiveObject ex : explosives) {
+      if (!ex.isExploding()) continue;
+  
+      for (Enemy e : _enemies) {
+        if (!e.alive) continue;
+  
+        float d = dist(ex._x, ex._y, e.x, e.y);
+  
+        if (d < ex.getExplosionRadius()) {
+          e.alive = false;
+        }
+      }
+    }
+  }
+  
+  
+  void checkRollingDamage() {
+    ArrayList<RollingObject> rollers = _board.getRollers();
+  
+    for (RollingObject r : rollers) {
+      if (!r._active) continue;
+  
+      for (Enemy e : _enemies) {
+        if (!e.alive) continue;
+  
+        float d = dist(r._x, r._y, e.x, e.y);
+  
+        if (d < r._radius + 18) {
+          e.alive = false;
+        }
+      }
+    }
+  }
 }

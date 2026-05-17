@@ -1,30 +1,30 @@
 {
   "weapon": {
-    "ammo": 9,
-    "x": 285,
-    "y": 765,
+    "ammo": 5,
+    "x": 765,
+    "y": 1125,
     "armLength": 20
   },
   "level": 1,
   "canShoot": false,
   "enemies": [
     {
-      "alive": true,
-      "x": 285,
-      "y": 215
-    },
-    {
-      "alive": true,
-      "x": 1485,
-      "y": 465
+      "alive": false,
+      "x": 765,
+      "y": 575
     },
     {
       "alive": false,
-      "x": 835,
-      "y": 515
+      "x": 1965,
+      "y": 825
+    },
+    {
+      "alive": false,
+      "x": 1315,
+      "y": 875
     }
   ],
-  "state": "PLAYING",
+  "state": "WIN",
   "board": {
     "levelIndex": 1,
     "cells": [
@@ -645,43 +645,35 @@
       {
         "broken": false,
         "timer": 0,
-        "x": 235,
-        "y": 215,
+        "x": 715,
+        "y": 575,
         "done": false,
         "life": 2
       },
       {
         "broken": false,
         "timer": 0,
-        "x": 335,
-        "y": 215,
+        "x": 815,
+        "y": 575,
         "done": false,
-        "life": 2
+        "life": 1
       }
     ],
     "rows": 18,
-    "explosives": [{
-      "duration": 30,
-      "timer": 0,
-      "exploding": false,
-      "x": 1435,
-      "y": 475,
-      "radius": 130,
-      "done": false
-    }],
+    "explosives": [],
     "cols": 32,
     "rollers": [{
-      "vx": 0.2670615017414093,
+      "vx": 0,
       "vy": 0,
-      "x": 961.8773803710938,
-      "y": 771.5596313476562,
+      "x": 1447.76025390625,
+      "y": 1131.5843505859375,
       "active": true,
       "radius": 18
     }]
   },
   "player": {
-    "x": 285,
-    "y": 765
+    "x": 765,
+    "y": 1125
   },
   "bullets": []
 }

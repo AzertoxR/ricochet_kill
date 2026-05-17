@@ -134,6 +134,8 @@ class Bullet {
 
     if (bounced) {
 
+      _sound.playRicochet();
+
       bounceCount++;
 
       // évite que la balle reste coincée dans le mur
@@ -193,6 +195,8 @@ class Bullet {
     }
 
     if (bounced) {
+
+      _sound.playRicochet();
 
       bounceCount++;
     }

@@ -1,6 +1,9 @@
+import processing.sound.*;
+
 Game _game;
 Menu _menu;
 SaveManager _save;
+SoundManager _sound;
 
 void setup(){
     stroke(255);
@@ -10,6 +13,8 @@ void setup(){
     setup_pos();
     textFont(FONT);
     _save = new SaveManager();
+    _sound = new SoundManager(this);
+    _sound.playBackgroundMusic();
     _menu = new Menu();
     _game = new Game();
 }

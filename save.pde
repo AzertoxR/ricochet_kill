@@ -6,8 +6,6 @@ class SaveManager {
 
     JSONObject save = new JSONObject();
     save.setInt("level", game._n_lvl);
-    save.setString("levelFile", game._levelFile);
-    save.setInt("score", game._score);
     save.setString("state", game._state.name());
     save.setBoolean("canShoot", game._canShoot);
     save.setJSONObject("player", savePlayer(game._player));
@@ -31,11 +29,9 @@ class SaveManager {
     }
 
     game._n_lvl = save.getInt("level");
-    game._levelFile = save.hasKey("levelFile") ? save.getString("levelFile") : str(game._n_lvl) + ".txt";
-    game._score = save.hasKey("score") ? save.getInt("score") : 0;
     game._state = loadGameState(save.getString("state"));
     game._canShoot = save.getBoolean("canShoot");
-    game._board = loadBoard(save.getJSONObject("board"), game._n_lvl, game._levelFile);
+    game._board = loadBoard(save.getJSONObject("board"), game._n_lvl);
     game._player = loadPlayer(save.getJSONObject("player"));
     game._weapon = loadWeapon(save.getJSONObject("weapon"));
     game._enemies = loadEnemies(save.getJSONArray("enemies"));
@@ -147,7 +143,6 @@ class SaveManager {
   JSONObject saveBoard(Board board) {
     JSONObject json = new JSONObject();
     json.setInt("levelIndex", board._levelIndex);
-    json.setString("levelFile", board._levelFile);
     json.setInt("rows", board._nbRows);
     json.setInt("cols", board._nbCols);
     json.setJSONArray("cells", saveCells(board));
@@ -157,12 +152,11 @@ class SaveManager {
     return json;
   }
 
-  Board loadBoard(JSONObject json, int fallbackLevel, String fallbackLevelFile) {
+  Board loadBoard(JSONObject json, int fallbackLevel) {
     int level = json.getInt("levelIndex");
     if (level <= 0) level = fallbackLevel;
-    String levelFile = json.hasKey("levelFile") ? json.getString("levelFile") : fallbackLevelFile;
 
-    Board board = new Board(levelFile, level);
+    Board board = new Board(level);
     board._nbRows = json.getInt("rows");
     board._nbCols = json.getInt("cols");
     board._cells = loadCells(json.getJSONArray("cells"), board._nbRows, board._nbCols);
@@ -243,71 +237,93 @@ class SaveManager {
 
   JSONArray saveExplosives(ArrayList<ExplosiveObject> explosives) {
     JSONArray json = new JSONArray();
-
+  
     for (ExplosiveObject explosive : explosives) {
+  
       JSONObject item = new JSONObject();
+  
       item.setFloat("x", explosive._x);
       item.setFloat("y", explosive._y);
-      item.setBoolean("exploding", explosive._exploding);
-      item.setBoolean("done", explosive._done);
-      item.setInt("timer", explosive._timer);
-      item.setInt("duration", explosive._duration);
-      item.setFloat("radius", explosive._radius);
+  
+      item.setInt("state", explosive._state);
+      item.setInt("expFrame", explosive._expFrame);
+  
+      item.setFloat("expRadius", explosive._expRadius);
+  
       json.append(item);
     }
-
+  
     return json;
   }
-
+  
+  
   ArrayList<ExplosiveObject> loadExplosives(JSONArray json) {
+  
     ArrayList<ExplosiveObject> explosives = new ArrayList<ExplosiveObject>();
-
+  
     for (int i = 0; i < json.size(); i++) {
+  
       JSONObject item = json.getJSONObject(i);
-      ExplosiveObject explosive = new ExplosiveObject(item.getFloat("x"), item.getFloat("y"));
-      explosive._x = item.getFloat("x");
-      explosive._y = item.getFloat("y");
-      explosive._exploding = item.getBoolean("exploding");
-      explosive._done = item.getBoolean("done");
-      explosive._timer = item.getInt("timer");
-      explosive._duration = item.getInt("duration");
-      explosive._radius = item.getFloat("radius");
+  
+      ExplosiveObject explosive =
+        new ExplosiveObject(
+        item.getFloat("x"),
+        item.getFloat("y")
+        );
+  
+      explosive._state = item.getInt("state");
+      explosive._expFrame = item.getInt("expFrame");
+  
+      explosive._expRadius = item.getFloat("expRadius");
+  
       explosives.add(explosive);
     }
-
+  
     return explosives;
   }
-
+  
+  
   JSONArray saveCrates(ArrayList<Crate> crates) {
+  
     JSONArray json = new JSONArray();
-
+  
     for (Crate crate : crates) {
+  
       JSONObject item = new JSONObject();
+  
       item.setFloat("x", crate._x);
       item.setFloat("y", crate._y);
-      item.setInt("life", crate._life);
-      item.setBoolean("broken", crate._broken);
-      item.setBoolean("done", crate._done);
-      item.setInt("timer", crate._timer);
+  
+      item.setInt("state", crate._state);
+      item.setInt("breakFrame", crate._breakFrame);
+  
       json.append(item);
     }
-
+  
     return json;
   }
-
+  
+  
   ArrayList<Crate> loadCrates(JSONArray json) {
+  
     ArrayList<Crate> crates = new ArrayList<Crate>();
-
+  
     for (int i = 0; i < json.size(); i++) {
+  
       JSONObject item = json.getJSONObject(i);
-      Crate crate = new Crate(item.getFloat("x"), item.getFloat("y"));
-      crate._life = item.getInt("life");
-      crate._broken = item.getBoolean("broken");
-      crate._done = item.getBoolean("done");
-      crate._timer = item.getInt("timer");
+  
+      Crate crate =
+        new Crate(
+        item.getFloat("x"),
+        item.getFloat("y")
+        );
+  
+      crate._state = item.getInt("state");
+      crate._breakFrame = item.getInt("breakFrame");
+  
       crates.add(crate);
     }
-
+  
     return crates;
   }
 

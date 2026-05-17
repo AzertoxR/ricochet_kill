@@ -4,7 +4,7 @@ Création d'un ricochet kill pour le projet d'année de L2 informatique
 Projet mené par : 
     -Aymeric Secheret
     -Baptiste ANGOT
-    -
+    -Maxence BLANCHOT
     -
 
 Le projet est écrit en processing, from scratch (?).

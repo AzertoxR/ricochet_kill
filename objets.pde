@@ -179,7 +179,7 @@ class ExplosiveObject {
     void update() {
         if (_state == STATE_EXPLODING) {
             _expFrame++;
-
+            
             float t = (float) _expFrame / EXPLOSION_FRAMES;
             if (t < 0.5) {
                 _expRadius = EXPLOSION_MAX_RADIUS * (t / 0.5);
@@ -228,7 +228,7 @@ class ExplosiveObject {
     void drawExplosion() {
         float t     = (float) _expFrame / EXPLOSION_FRAMES;
         int   alpha = (int)(255 * (1.0 - t * 0.7));
-
+        _sound.playExplosion();
         noStroke();
 
         // Onde de choc

@@ -2,6 +2,7 @@ class SaveManager {
   final String _savePath = "data/save/savegame.json";
 
   void saveGame(Game game) {
+    // Regroupe tout l'etat utile de la partie dans un fichier JSON
     if (game == null) return;
 
     JSONObject save = new JSONObject();
@@ -20,6 +21,7 @@ class SaveManager {
   }
 
   boolean loadGame(Game game) {
+    // Reconstruit la partie depuis le JSON de sauvegarde
     if (game == null) return false;
 
     JSONObject save = loadJSONObject(_savePath);
@@ -42,6 +44,7 @@ class SaveManager {
   }
 
   void ensureSaveFolder() {
+    // Cree le dossier de sauvegarde si le projet ne l'a pas encore
     java.io.File dir = new java.io.File(sketchPath("data/save"));
     if (!dir.exists()) {
       dir.mkdirs();
@@ -75,6 +78,7 @@ class SaveManager {
   }
 
   JSONArray saveEnemies(ArrayList<Enemy> enemies) {
+    // Sauvegarde seulement les infos necessaires pour refaire les ennemis
     JSONArray json = new JSONArray();
 
     for (Enemy enemy : enemies) {
@@ -102,6 +106,7 @@ class SaveManager {
   }
 
   JSONArray saveBullets(ArrayList<Bullet> bullets) {
+    // Les vitesses sont gardees pour reprendre les tirs en mouvement
     JSONArray json = new JSONArray();
 
     for (Bullet bullet : bullets) {
@@ -141,6 +146,7 @@ class SaveManager {
   }
 
   JSONObject saveBoard(Board board) {
+    // Le plateau garde aussi l'etat des objets interactifs
     JSONObject json = new JSONObject();
     json.setInt("levelIndex", board._levelIndex);
     json.setInt("rows", board._nbRows);
@@ -195,6 +201,7 @@ class SaveManager {
   }
 
   TypeCells loadCellType(String name) {
+    // En cas de valeur inconnue, on retombe sur une case vide
     try {
       return TypeCells.valueOf(name);
     } catch (Exception e) {

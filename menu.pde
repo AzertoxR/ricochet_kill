@@ -26,6 +26,7 @@ class Menu {
     }
     
     void draw(){
+        // Choisit l'ecran a afficher selon l'etat courant du menu
         switch(_state){
             case GAME :
                 clear_board();
@@ -79,6 +80,7 @@ class Menu {
     }
 
     void mousePressed(){
+        // Les clics sont traites ici pour eviter que les menus declenchent le jeu
         int stateBeforeClick = _state;
         boolean clickedButton = false;
 
@@ -161,6 +163,7 @@ class Menu {
     }
 
     void keyPressed(){
+        // Echap alterne entre jeu et pause, sinon on transmet au jeu
         if (key == ESC && ((_state == GAME && _game._state == GameState.PLAYING) || _state == PAUSE)) {
             key = 0;
 
@@ -196,6 +199,7 @@ class Menu {
     }
 
     void level_select_setup(){
+        // Cree une grille de boutons adaptee au nombre de niveaux trouves
         _level_files = get_level_files();
         clear_button();
 
@@ -256,6 +260,7 @@ class Menu {
     }
 
     String[] get_level_files(){
+        // Lecture dynamique du dossier data/lvl pour ne pas figer la liste
         java.io.File folder = new java.io.File(sketchPath("data/lvl"));
         if (!folder.exists() || !folder.isDirectory()) {
             return new String[0];
@@ -282,6 +287,7 @@ class Menu {
     }
 
     void sort_level_files(ArrayList<String> levels){
+        // Tri numerique simple pour afficher 1.txt, 2.txt, 3.txt...
         for (int i = 1; i < levels.size(); i++) {
             String current = levels.get(i);
             int j = i - 1;
@@ -369,6 +375,7 @@ class Menu {
     }
 
     void launch_next_level_or_select(){
+        // Passe au niveau suivant, ou revient au choix des niveaux si c'est fini
         String nextLevel = next_level_file(_game._levelFile);
 
         if (nextLevel != null) {

@@ -1,5 +1,6 @@
 class Settings{
 
+    // Deux sprites pour representer l'etat actuel du son
     Button _volume_off_but;
     Button _volume_on_but;
     boolean _vol_state = true;
@@ -31,6 +32,7 @@ class Settings{
     }
 
     void draw_volume(){
+        // Affiche l'icone correspondant a l'etat du volume
         if(_vol_state) _volume_on_but.draw_button_wsprite();
         else _volume_off_but.draw_button_wsprite();
     }

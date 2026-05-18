@@ -4,6 +4,7 @@ enum GameState {
 
 class Game {
 
+  // Elements principaux de la partie en cours
   Board _board;
   Weapon _weapon;
   Player _player;
@@ -39,6 +40,7 @@ class Game {
 
 
   void startLevel(int levelIndex) {
+    // Demarre un niveau depuis son numero
     _n_lvl = levelIndex;
     _levelFile = str(levelIndex) + ".txt";
     initializeFromBoard(new Board(levelIndex));
@@ -53,6 +55,7 @@ class Game {
 
 
   void initializeFromBoard(Board board) {
+    // Remet tous les objets dans leur etat de debut de niveau
     _board = board;
     _enemies.clear();
     _bullets.clear();
@@ -98,6 +101,7 @@ class Game {
 
 
   void update() {
+    // Boucle principale : logique, affichage, puis ecrans de fin
     _board.update();
     
     checkExplosionDamage();
@@ -194,6 +198,7 @@ class Game {
 
 
   void prepareWinHighscore() {
+    // On ne verifie le highscore qu'une seule fois par victoire
     if (_winHighscoreChecked) return;
 
     _winHighscoreQualified = _menu._hs_menu.is_highscore(_score);
@@ -236,6 +241,7 @@ class Game {
 
 
   void shoot(float mx, float my) {
+    // Cree une balle orientee vers la position de la souris
     if (_state != GameState.PLAYING) return;
 
     if (!_weapon.shoot()) return;
@@ -338,6 +344,7 @@ class Game {
   }
   
   void checkExplosionDamage() {
+    // Les explosifs tuent les ennemis presents dans leur rayon
     ArrayList<ExplosiveObject> explosives = _board.getExplosives();
   
     for (ExplosiveObject ex : explosives) {
@@ -359,6 +366,7 @@ class Game {
   
   
   void checkRollingDamage() {
+    // Les objets roulants actifs peuvent aussi eliminer les ennemis
     ArrayList<RollingObject> rollers = _board.getRollers();
   
     for (RollingObject r : rollers) {

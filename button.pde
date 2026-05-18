@@ -1,7 +1,9 @@
 class Button{
+    // Position et taille du bouton dans la fenetre
     PVector _pos,_size;
     boolean _pushed_state;
 
+    // Un bouton peut afficher soit un texte, soit une image
     String _label;
     String _path_sprite;
     PImage _sprite_but;
@@ -27,6 +29,7 @@ class Button{
 
 
     void draw_button(){
+        // Changement de couleur quand la souris passe dessus
         if (is_hovered()) fill(MAIN_C);
         else fill(SECONDARY_C);
         rect(_pos.x,_pos.y,_size.x,_size.y,10);
@@ -37,10 +40,12 @@ class Button{
     }
 
     boolean is_hovered() {
+        // Test simple de collision entre la souris et le rectangle du bouton
         return mouseX > _pos.x && mouseX < _pos.x + _size.x && mouseY > _pos.y && mouseY < _pos.y + _size.y;
     }
 
     void draw_button_wsprite(){
+        // Meme principe que draw_button, mais avec un sprite au centre
         if (is_hovered()) fill(MAIN_C);
         else fill(SECONDARY_C);
         rect(_pos.x,_pos.y,_size.x,_size.y,10);

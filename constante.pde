@@ -16,8 +16,7 @@ final int GAME = 1;
 final int SETTINGS = 2;
 final int PAUSE = 3;
 final int HIGHSCORE = 4;
-final int VOLUME = 5;
-final int LEVEL_SELECT = 6;
+final int LEVEL_SELECT = 5;
 
 final int FONT_SIZE = 50;
 final int FONT_TITLE_SIZE = 100;

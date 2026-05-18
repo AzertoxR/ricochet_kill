@@ -160,6 +160,12 @@ class Menu {
                 _old_state = -1;
             }
         }
+        if (_state == SETTINGS){
+            if(_settings_menu._volume_but.is_hovered()){
+                if (_settings_menu._vol_state) _settings_menu.changeVolState(false);
+                else _settings_menu.changeVolState(true);
+            }
+        }
     }
 
     void keyPressed(){

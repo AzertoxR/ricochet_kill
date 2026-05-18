@@ -7,6 +7,7 @@ class SoundManager {
     SoundFile _explosionSound;
     SoundFile[] _ricochetSounds;
     boolean _musicStarted = false;
+    boolean _muted = false;
 
     SoundManager(PApplet parent) {
         _parent = parent;
@@ -30,7 +31,7 @@ class SoundManager {
     }
 
     void playBackgroundMusic() {
-        if (_backgroundMusic == null || _musicStarted) return;
+        if (_backgroundMusic == null || _musicStarted || _muted) return;
         _backgroundMusic.loop();
 
         _backgroundMusic.amp(0.35);
@@ -66,9 +67,15 @@ class SoundManager {
     }
 
     void playOneShot(SoundFile sound, float volume) {
-        if (sound == null) return;
+        if (sound == null || _muted) return;
 
         sound.amp(volume);
         sound.play();
+    }
+
+    void changeMutedState(boolean n_state){
+        _muted = !n_state;
+        if(_muted) _backgroundMusic.pause();
+        else _backgroundMusic.play();
     }
 }

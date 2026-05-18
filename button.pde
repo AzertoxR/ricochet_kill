@@ -7,6 +7,8 @@ class Button{
     String _label;
     String _path_sprite;
     PImage _sprite_but;
+    PImage _sprite_but_1;
+    PImage _sprite_but_2;
      
     Button(){
         _pos = new PVector(width/2, height/2);
@@ -27,6 +29,12 @@ class Button{
         _size = new PVector(_sprite_but.width,_sprite_but.height);
     }
 
+    Button(float x, float y, String path, String path2){
+        _pos = new PVector(x,y);
+        _sprite_but_1 = loadImage(path);
+        _sprite_but_2 = loadImage(path2);
+        _size = new PVector(_sprite_but_1.width,_sprite_but_1.height);
+    }
 
     void draw_button(){
         // Changement de couleur quand la souris passe dessus
@@ -50,6 +58,15 @@ class Button{
         else fill(SECONDARY_C);
         rect(_pos.x,_pos.y,_size.x,_size.y,10);
         image(_sprite_but,_pos.x,_pos.y);
+    }
+
+    void draw_button_wsprite(boolean state){
+        // Meme principe que draw_button, mais avec un sprite au centre
+        if (is_hovered()) fill(MAIN_C);
+        else fill(SECONDARY_C);
+        rect(_pos.x,_pos.y,_size.x,_size.y,10);
+        if (state) image(_sprite_but_1,_pos.x,_pos.y);
+        else image(_sprite_but_2,_pos.x,_pos.y);
     }
 
 }

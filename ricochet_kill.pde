@@ -10,6 +10,8 @@ void setup(){
     background(0);
     BG_MENU = loadImage("data/img/background_menu.png");
     FONT = createFont("data/font/Retro_Gaming.ttf", 128);
+    ICON = loadImage("data/img/icon.jpg");
+    surface.setIcon(ICON);
     setup_pos();
     textFont(FONT);
     _save = new SaveManager();
@@ -33,6 +35,7 @@ void keyPressed(){
 
 void settings(){
     fullScreen();
+    
 }
 
 void setup_pos(){

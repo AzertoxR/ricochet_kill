@@ -32,3 +32,4 @@ final color SECONDARY_C = color (216,70,37);
 
 PImage BG_MENU;
 PFont FONT;
+PImage ICON;

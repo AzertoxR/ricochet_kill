@@ -1,14 +1,14 @@
 class Settings{
 
     // Deux sprites pour representer l'etat actuel du son
-    Button _volume_off_but;
-    Button _volume_on_but;
+    //Button _volume_off_but;
+    Button _volume_but;
     boolean _vol_state = true;
 
     Settings(){
         PVector pos = POS_BUTTON_MAIN.get(0);
-        _volume_off_but = new Button(pos.x,pos.y,"data/img/volume_off.png");
-        _volume_on_but = new Button(pos.x,pos.y,"data/img/volume_on.png");
+        //_volume_off_but = new Button(pos.x,pos.y,"data/img/volume_off.png");
+        _volume_but = new Button(pos.x,pos.y,"data/img/volume_on.png", "data/img/volume_off.png");
     }
 
     void draw_settings(){
@@ -33,8 +33,20 @@ class Settings{
 
     void draw_volume(){
         // Affiche l'icone correspondant a l'etat du volume
-        if(_vol_state) _volume_on_but.draw_button_wsprite();
-        else _volume_off_but.draw_button_wsprite();
+        if(_vol_state) {
+            _volume_but.draw_button_wsprite(true);
+            
+        }
+        else{
+            _volume_but.draw_button_wsprite(false);
+            
+        } 
+    }
+
+    void changeVolState(boolean state){
+        _vol_state = state;
+        _sound.changeMutedState(state);
+       
     }
 
 }

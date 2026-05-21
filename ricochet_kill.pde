@@ -48,5 +48,5 @@ void setup_pos(){
     }
 
     float bgWidth = BG_MENU != null ? BG_MENU.width : WINDOW_W;
-    BACK_BUT_POS = new PVector((width - bgWidth)/2 - 60, height - 50);
+    BACK_BUT_POS = new PVector((width - bgWidth)/2 + 60, height - 50);
 }
